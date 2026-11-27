@@ -1,0 +1,33 @@
+name: New Device / OS Port
+description: Propose or coordinate an in-RAM port to a new smartphone or OS version
+title: "[Port]: "
+labels: ["device-port"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device Model & Codename
+      placeholder: "e.g. Pixel 7a (lynx)"
+    validations:
+      required: true
+  - type: input
+    id: soc_kernel
+    attributes:
+      label: SoC & Stock Kernel Version
+      placeholder: "e.g. Tensor G2 / Linux 5.10"
+    validations:
+      required: true
+  - type: input
+    id: target_os
+    attributes:
+      label: Target OS / Android Version
+      placeholder: "e.g. Android 5.1 (arm64)"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Technical Notes (Boot layout, DRM driver, Touch IC, USB UDC)
+      placeholder: Describe what you already checked or want help with.
+    validations:
+      required: true

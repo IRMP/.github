@@ -1,17 +1,28 @@
+<div align="center">
+
 # IRMP — In-RAM Mobile Ports
 
-**IRMP (In-RAM Mobile Ports)** is an experimental hardware-hacking and systems engineering organization focused on booting **legacy Android versions and alternative operating systems purely in RAM (`tmpfs`)** on modern smartphones — without modifying or wiping on-flash `system`, `vendor`, or `userdata` partitions.
+**Booting legacy Android & alternative OSes purely in RAM (`tmpfs`) on modern smartphones.**
+
+[![Target](https://img.shields.io/badge/Arch-arm64%20%7C%20armv7a-blue?style=flat-square)](#)
+[![Boot](https://img.shields.io/badge/Boot-Two--Stage%20tmpfs-success?style=flat-square)](#)
+[![Graphics](https://img.shields.io/badge/Display-DRM%2FKMS%20%2B%20SW%20GLES-orange?style=flat-square)](#)
+[![Kernel](https://img.shields.io/badge/Kernel-Stock%20GKI%205.10%2B-informational?style=flat-square)](#)
+
+</div>
 
 ---
 
-## Philosophy & Approach
+## What is IRMP?
 
-Modern mobile devices ship with locked-down vendor stacks, GKI 5.x/6.x kernels, Project Treble, dynamic partitions, and proprietary GPU drivers that make traditional ROM porting slow or destructive. IRMP takes a **non-destructive, in-RAM PoC approach**:
+Modern smartphones ship with locked-down vendor stacks, GKI 5.x/6.x kernels, Project Treble, dynamic partitions, and proprietary GPU drivers that make porting legacy Android versions slow or destructive.
 
-- **Stock GKI Kernel + Vendor `.ko` Reuse:** No full kernel rebuilds from scratch — boot the device's stock kernel and curate only the required `.ko` modules for display, touch, USB Type-C/UDC, power, and storage.
-- **Two-Stage `initramfs` -> `tmpfs` Boot:** Bypass `boot` / `init_boot` partition size limits (`8 MB`–`64 MB`) by booting a tiny Stage 1 BusyBox environment with USB ADB, pushing compressed userspace images directly into `tmpfs`, and executing `switch_root`.
-- **Minimal HAL Shims Over Reverse Engineering:** Instead of reverse-engineering proprietary GPUs (e.g. Mali-G710), bridge legacy `SurfaceFlinger` / `gralloc` / `hwcomposer` directly to Linux **DRM/KMS dumb buffers** paired with software OpenGL ES (`libGLES_android` / SwiftShader).
-- **Targeted Binary & Userspace Adaptation:** Patch legacy `init`, `init.rc`, `binderfs` mounts, `configfs` USB FunctionFS (`mini_adbd`), and SELinux initialization to run cleanly on modern Linux 5.x+ ABIs.
+**IRMP (In-RAM Mobile Ports)** takes a **non-destructive, in-RAM Proof-of-Concept approach** — keeping your device's internal `system`, `vendor`, and `userdata` partitions untouched while booting legacy Android directly into RAM:
+
+- **Stock GKI Kernel + Vendor `.ko` Reuse** — No kernel rebuilds from scratch; load only curated vendor modules (DRM/KMS, DSI panel, touchscreen, USB Type-C/UDC, PMIC, clocks).
+- **Two-Stage `initramfs` → `tmpfs` Boot** — Overcome `8 MB`–`64 MB` `boot`/`init_boot` partition limits with a tiny Stage 1 BusyBox + FunctionFS `mini_adbd` environment, then push compressed userspace into `tmpfs` and `switch_root`.
+- **DRM/KMS + Software OpenGL ES HAL Shims** — Bridge legacy `SurfaceFlinger` / `gralloc` / `hwcomposer` to Linux `/dev/dri/card0` dumb buffers + `libGLES_android.so`, avoiding proprietary GPU reverse-engineering.
+- **Targeted Userspace Adaptation** — Binary-patch legacy `init` SELinux loading, mount `binderfs` → `/dev/binder`, replace legacy `android_usb` sysfs with `configfs` FunctionFS, and trim unneeded subsystems.
 
 ---
 
@@ -23,17 +34,20 @@ Modern mobile devices ship with locked-down vendor stacks, GKI 5.x/6.x kernels, 
 
 ---
 
-## Repository Structure Convention
+## Repository & Branch Convention
 
-Each OS repository in **IRMP** follows a branch-per-device structure:
+Every OS repository under **IRMP** follows a clean branch-per-device layout:
 
-- **`main`** — Shared architecture documentation, cross-device tools (`mini_adbd`, `drm_test`, `simg2img`), and Bionic HAL compatibility headers.
-- **`<Device-Name>`** (e.g. `Pixel-7`) — Device-specific HAL shims (`gralloc`, `hwcomposer`), kernel module extraction/packing scripts, `init.rc` adaptations, and `fastboot`/`adb` boot instructions.
+| Branch | Contents |
+| :--- | :--- |
+| `main` | Shared architecture docs, cross-device tools (`mini_adbd`, `drm_test`, `simg2img`), Bionic HAL headers, CI |
+| `<Device-Name>` (e.g. `Pixel-7`) | Device-specific HAL shims (`gralloc`, `hwcomposer`), kernel module extraction scripts, `init.rc` adaptations, and boot instructions |
 
 ---
 
-## Contributing & Disclaimer
+## Safety & Disclaimer
 
-- Every port in IRMP is an **engineering Proof-of-Concept**, not a daily-driver ROM. Subsystems such as cellular/RIL, Wi-Fi, Bluetooth, camera, audio hardware, and sensors are stubbed or disabled unless explicitly noted.
-- Always back up stock `boot` / `init_boot` / `vendor_boot` images before testing on real hardware.
-- Pull requests, new device branches, and OS ports (Android 4.4 KitKat, mainline Linux, etc.) are welcome!
+> [!WARNING]
+> All IRMP builds are **engineering Proofs-of-Concept**, not daily-driver ROMs. Cellular/RIL, Wi-Fi, Bluetooth, camera, audio hardware, and sensors are stubbed or disabled unless stated otherwise. Always back up stock `boot`, `init_boot`, `vendor_boot`, and `vbmeta` images before flashing or booting test artifacts.
+
+Contributions, new device branches, and new OS ports are welcome — see [CONTRIBUTING.md](https://github.com/IRMP/.github/blob/main/CONTRIBUTING.md).

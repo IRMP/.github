@@ -1,0 +1,46 @@
+name: Bug / Boot Issue
+description: Report a boot failure, Stage 1/Stage 2 hang, DRM/KMS issue, or HAL crash
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device & Codename
+      placeholder: "e.g. Google Pixel 7 (panther)"
+    validations:
+      required: true
+  - type: input
+    id: branch
+    attributes:
+      label: Repository & Branch
+      placeholder: "e.g. IRMP/Android-5.1 @ Pixel-7"
+    validations:
+      required: true
+  - type: input
+    id: stock_os
+    attributes:
+      label: Stock Firmware / Kernel Version on Device
+      placeholder: "e.g. Android 13 TQ3A / GKI 5.10.157"
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Failure Stage
+      options:
+        - Bootloader / fastboot boot
+        - Stage 1 initramfs (ADB / modules / drm_test)
+        - Stage 2 switch_root / Android init
+        - SurfaceFlinger / Gralloc / HWComposer
+        - Zygote / system_server / Launcher UI
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (`init.log`, `drm.log`, `dmesg`, `logcat`)
+      description: Paste relevant terminal output or logs from `adb shell`.
+      render: shell
+    validations:
+      required: true
